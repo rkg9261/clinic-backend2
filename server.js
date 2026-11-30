@@ -26,6 +26,7 @@ import faqRoutes from "./routes/faq.routes.js";
 import blogRoutes from "./routes/blog.routes.js";
 import paymentRoutes from "./routes/payment.routes.js";
 import appointmentAvailabilityRoutes from "./routes/appointmentAvailability.routes.js";
+import couponRoutes from "./routes/coupon.routes.js";
 
 const app = express();
 // --------------------------------------------------
@@ -125,6 +126,7 @@ app.use("/api/services", serviceRoutes)
 app.use("/api/prescriptions", prescriptionRoutes)
 app.use("/api/prescription-master", prescriptionMasterRoutes)
 app.use("/api/doctor", doctorRoutes)
+app.use("/api/coupon", couponRoutes);
 
 app.use("/api/weekly-schedule", weeklyScheduleRoutes);
 app.use("/api/appointment-settings", appointmentSettingsRoutes);
