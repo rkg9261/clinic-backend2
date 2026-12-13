@@ -2,6 +2,7 @@ import express from "express";
 
 import {
   createPaymentOrder,
+  createOrderWithCoupon,
   verifyPayment,
   getPaymentStatus,
   razorpayWebhook
@@ -9,24 +10,15 @@ import {
 
 const router = express.Router();
 
-router.post(
-  "/create-order",
-  createPaymentOrder
-);
+router.post("/create-order", createPaymentOrder);
 
-router.post(
-  "/verify",
-  verifyPayment
-);
+router.post("/create-order-with-coupon", createOrderWithCoupon);
 
-router.get(
-  "/status/:appointmentId",
-  getPaymentStatus
-);
+router.post("/verify",verifyPayment);
 
-router.post(
-  "/webhook",
-  razorpayWebhook
-);
+router.get("/status/:appointmentId",getPaymentStatus);
+
+router.post("/webhook", razorpayWebhook);
+export { razorpayWebhook };
 
 export default router;

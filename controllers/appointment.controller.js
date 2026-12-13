@@ -18,6 +18,7 @@ export const createAppointment = async (req, res) => {
     appointment_time,
     appointment_time_to,
     branch_id,
+    appointment_fee,
   } = req.body;
 
   // Basic validation
@@ -29,7 +30,8 @@ export const createAppointment = async (req, res) => {
     !appointment_date ||
     !appointment_time ||
     !appointment_time_to ||
-    !branch_id
+    !branch_id ||
+    !appointment_fee
   ) {
     return res.status(400).json({ error: "Missing required fields" });
   }
@@ -41,8 +43,8 @@ export const createAppointment = async (req, res) => {
   try {
     const [result] = await db.query(
       `INSERT INTO appointments 
-             (name, age, gender, whatsapp_number, appointment_date, appointment_time, appointment_time_to, clinic_id) 
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+             (name, age, gender, whatsapp_number, appointment_date, appointment_time, appointment_time_to, clinic_id, appointment_fee) 
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         name,
         age,
@@ -52,6 +54,7 @@ export const createAppointment = async (req, res) => {
         appointment_time1,
         appointment_time_to1,
         branch_id,
+        appointment_fee,
       ],
     );
 

@@ -108,7 +108,7 @@ export const addCoupon = async (req, res) => {
                 isActive
             ]
         );
-
+        console.log("discountType:", discountType,couponCode);
         // Fetch newly created coupon
 const [coupon] = await db.query(
     `SELECT

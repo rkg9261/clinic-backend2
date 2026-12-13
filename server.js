@@ -24,9 +24,11 @@ import blockedSlotRoutes from "./routes/blockedSlot.routes.js";
 import appointmentLeaveRoutes from "./routes/appointmentLeave.routes.js";
 import faqRoutes from "./routes/faq.routes.js";
 import blogRoutes from "./routes/blog.routes.js";
-import paymentRoutes from "./routes/payment.routes.js";
+//import paymentRoutes from "./routes/payment.routes.js";
+import paymentRoutes, { razorpayWebhook } from "./routes/payment.routes.js";
 import appointmentAvailabilityRoutes from "./routes/appointmentAvailability.routes.js";
 import couponRoutes from "./routes/coupon.routes.js";
+
 
 const app = express();
 // --------------------------------------------------
@@ -69,6 +71,27 @@ app.use(cors(corsOptions));
 // --------------------------------------------------
 // Body Parser
 // --------------------------------------------------
+
+
+// Webhook must receive the raw body first.
+app.post(
+  "/api/payments/webhook",
+  express.raw({ type: "application/json" }),
+  (req, res, next) => {
+    req.rawBody = req.body;
+
+    try {
+      req.body = JSON.parse(req.rawBody.toString("utf8"));
+      next();
+    } catch (error) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid webhook JSON."
+      });
+    }
+  },
+  razorpayWebhook
+);
 
 app.use(
   "/api/payments/webhook",
