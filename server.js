@@ -28,7 +28,7 @@ import blogRoutes from "./routes/blog.routes.js";
 import paymentRoutes, { razorpayWebhook } from "./routes/payment.routes.js";
 import appointmentAvailabilityRoutes from "./routes/appointmentAvailability.routes.js";
 import couponRoutes from "./routes/coupon.routes.js";
-
+import appointmentByClinic from "./routes/appointmentByClinic.routes.js";
 
 const app = express();
 // --------------------------------------------------
@@ -43,21 +43,21 @@ app.use(helmet());
 //const cors = require('cors');
 // Define configuration options
 const corsOptions = {
-    origin: [
-            'http://localhost:3000', 
-            'http://localhost:5173',
-            'https://thekapc.com', 
-            'http://thekapc.com',
-            'https://api2.thekapc.com',  // ADD THIS
-            'http://api2.thekapc.com',   // ADD THIS (HTTP version)
-            'https://www.thekapc.com',   // If you use www subdomain
-            'http://www.thekapc.com'     // If you use www subdomain
+  origin: [
+    "http://localhost:3000",
+    "http://localhost:5173",
+    "https://thekapc.com",
+    "http://thekapc.com",
+    "https://api2.thekapc.com", // ADD THIS
+    "http://api2.thekapc.com", // ADD THIS (HTTP version)
+    "https://www.thekapc.com", // If you use www subdomain
+    "http://www.thekapc.com", // If you use www subdomain
 
-            //   /\.thekapc\.com$/, // Allows any subdomain of thekapc.com
-    ],
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'], // Added OPTIONS
-    allowedHeaders: ['Content-Type', 'Authorization'],
-    credentials: true
+    //   /\.thekapc\.com$/, // Allows any subdomain of thekapc.com
+  ],
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"], // Added OPTIONS
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true,
 };
 
 // Pass options into the middleware
@@ -72,7 +72,6 @@ app.use(cors(corsOptions));
 // Body Parser
 // --------------------------------------------------
 
-
 // Webhook must receive the raw body first.
 app.post(
   "/api/payments/webhook",
@@ -86,31 +85,29 @@ app.post(
     } catch (error) {
       return res.status(400).json({
         success: false,
-        message: "Invalid webhook JSON."
+        message: "Invalid webhook JSON.",
       });
     }
   },
-  razorpayWebhook
+  razorpayWebhook,
 );
 
 app.use(
   "/api/payments/webhook",
   express.raw({
-    type: "application/json"
+    type: "application/json",
   }),
   (req, res, next) => {
     req.rawBody = req.body;
 
     try {
-      req.body = JSON.parse(
-        req.body.toString()
-      );
+      req.body = JSON.parse(req.body.toString());
     } catch {
       req.body = {};
     }
 
     next();
-  }
+  },
 );
 
 // Normal JSON APIs
@@ -130,25 +127,25 @@ app.use("/uploads/reports", express.static(path.join(process.cwd(), "uploads", "
 //     res.send("api is running");
 // })
 app.get("/", (req, res) => {
-    res.json({
-        success: true,
-        message: "Clinic API is running"
-    });
+  res.json({
+    success: true,
+    message: "Clinic API is running",
+  });
 });
 
-app.use("/api/auth", authRoutes)
-app.use("/api/clinics", clinicRoutes)
-app.use("/api/clinicManage", clinicOperationsRoutes)
-app.use("/api/admin", adminRoutes)
-app.use("/api/clinic/patients", patientRoutes)
-app.use("/api/patient", patientPortalRoutes)
-app.use("/api/appointment", appointmentRoutes)
-app.use("/api/service-categories", serviceCategoryRoutes)
-app.use("/api/service-sub-categories", serviceSubCategoryRoutes)
-app.use("/api/services", serviceRoutes)
-app.use("/api/prescriptions", prescriptionRoutes)
-app.use("/api/prescription-master", prescriptionMasterRoutes)
-app.use("/api/doctor", doctorRoutes)
+app.use("/api/auth", authRoutes);
+app.use("/api/clinics", clinicRoutes);
+app.use("/api/clinicManage", clinicOperationsRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/clinic/patients", patientRoutes);
+app.use("/api/patient", patientPortalRoutes);
+app.use("/api/appointment", appointmentRoutes);
+app.use("/api/service-categories", serviceCategoryRoutes);
+app.use("/api/service-sub-categories", serviceSubCategoryRoutes);
+app.use("/api/services", serviceRoutes);
+app.use("/api/prescriptions", prescriptionRoutes);
+app.use("/api/prescription-master", prescriptionMasterRoutes);
+app.use("/api/doctor", doctorRoutes);
 app.use("/api/coupon", couponRoutes);
 
 app.use("/api/weekly-schedule", weeklyScheduleRoutes);
@@ -158,33 +155,30 @@ app.use("/api/appointment-leaves", appointmentLeaveRoutes);
 app.use("/api/faqs", faqRoutes);
 app.use("/api/blogs", blogRoutes);
 
-
 app.use("/api/payments", paymentRoutes);
 app.use("/api/appointment-availability", appointmentAvailabilityRoutes);
+app.use("/api/appointmentByClinic", appointmentByClinic);
 
-
-
-const PORT = process.env.PORT || 3000;//5000;
+const PORT = process.env.PORT || 3000; //5000;
 //app.listen(PORT, ()=>console.log("server is running on", PORT));
 // app.listen(PORT, () => {
 //     console.log(`Clinic API is running on port ${PORT}`);
 // });
 
-
 // DB connection + server startup
 const startServer = async () => {
-    try {
-        await connectDB();
+  try {
+    await connectDB();
 
-        const PORT = process.env.PORT || 3000;
+    const PORT = process.env.PORT || 3000;
 
-        app.listen(PORT, () => {
-            console.log(`Clinic API is running on port ${PORT}`);
-        });
-    } catch (error) {
-        console.error("Failed to start server:", error);
-        process.exit(1);
-    }
+    app.listen(PORT, () => {
+      console.log(`Clinic API is running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error);
+    process.exit(1);
+  }
 };
 
 startServer();

@@ -495,9 +495,7 @@ export const createPaymentOrder = async (req, res) => {
   }
 };
 
-/*
-VERIFY RAZORPAY PAYMENT
-*/
+//VERIFY RAZORPAY PAYMENT
 // export const verifyPayment = async (req, res) => {
 //   let connection;
 //   let transactionStarted = false;

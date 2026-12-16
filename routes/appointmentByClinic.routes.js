@@ -3,18 +3,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import authMiddleware, { authorizeRoles } from "../middlewares/auth.middleware.js";
-import {
-  searchByFileNumber,
-  addNewAppointment,
-  listPatients,
-  openPatientFile,
-  addPatientFileEntry,
-  markAttendance,
-  rechargePatient,
-  downloadPatientReport,
-  sharePatientIdWhatsApp,
-  getBranchOperationsReport,
-} from "../controllers/appointmentByClinic.controller.js";
+import { createAppointmentByClinic } from "../controllers/appointmentByClinic.controller.js";
 
 // Configure document upload
 const uploadDir = path.join(process.cwd(), "uploads", "documents");
@@ -59,17 +48,18 @@ const router = express.Router();
 
 router.use(authMiddleware, authorizeRoles("CLINIC"));
 
-router.get("/report/operations", getBranchOperationsReport);
-router.get("/search/:fileNumber", searchByFileNumber);
-router.post("/search", searchByFileNumber);
-router.get("/", listPatients);
-router.post("/", documentUpload.single("document"), addNewPatient);
-router.get("/:id/file", openPatientFile);
-router.post("/:id/file-entries", addPatientFileEntry);
-router.post("/attendance", markAttendance);
-router.post("/recharge", rechargePatient);
+router.post("/createByClinic", createAppointmentByClinic);
+//router.get("/report/operations", getBranchOperationsReport);
+// router.get("/search/:fileNumber", searchByFileNumber);
+// router.post("/search", searchByFileNumber);
+// router.get("/", listPatients);
+// router.post("/", documentUpload.single("document"), addNewPatient);
+// router.get("/:id/file", openPatientFile);
+// router.post("/:id/file-entries", addPatientFileEntry);
+// router.post("/attendance", markAttendance);
+// router.post("/recharge", rechargePatient);
 
-router.get("/:id/report/download", downloadPatientReport);
-router.get("/:id/share/whatsapp", sharePatientIdWhatsApp);
+// router.get("/:id/report/download", downloadPatientReport);
+// router.get("/:id/share/whatsapp", sharePatientIdWhatsApp);
 
 export default router;
