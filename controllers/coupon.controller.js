@@ -282,30 +282,18 @@ export const updateCoupon = async (req, res) => {
     const managerId = req.user.id;
     const branchId = await getManagerBranchId(managerId);
 
-    console.log("couponCode:", couponCode);
-    console.log("description:", description);
-    console.log("discountType:", discountType);
-    console.log("discountValue:", discountValue);
-    console.log("maxDiscount:", maxDiscount);
-    console.log("minimumAmount:", minimumAmount);
-    console.log("startDate:", startDate);
-    console.log("expiryDate:", expiryDate);
-    console.log("totalUsageLimit:", totalUsageLimit);
-    console.log("perUserLimit:", perUserLimit);
-    console.log("usedCount:", usedCount);
-    console.log("isActive:", isActive);
     if (
       !couponCode ||
       !description ||
       !discountType ||
-      !discountValue ||
-      !maxDiscount ||
-      !minimumAmount ||
+      //!discountValue ||
+      //!maxDiscount ||
+      //!minimumAmount ||
       !startDate ||
       !expiryDate ||
-      !totalUsageLimit ||
-      !perUserLimit ||
-      !usedCount ||
+      //!totalUsageLimit ||
+      //!perUserLimit ||
+      //!usedCount ||
       !isActive
     ) {
       return res.status(400).json({
