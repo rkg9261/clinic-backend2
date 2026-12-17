@@ -931,7 +931,7 @@ export const verifyPaymentAfterAppointment = async (req, res) => {
     }
 
     const appointment = appointments[0];
-    console.log(appointment);
+    console.log("appointment:", appointment);
     if (appointment.razorpay_order_id !== razorpay_order_id) {
       //throw new Error("Order does not match appointment");
       throw new Error(
