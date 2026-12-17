@@ -950,7 +950,7 @@ razorpay_order_idorder_UD0dEzGuTi2HKW*/
     }
 
     await connection.execute(
-      `UPDATE appointments SET
+      `UPDATE appointment_payments SET
         razorpay_payment_id = ?,
         payment_status = 'CAPTURED'
        WHERE id = ?`,
