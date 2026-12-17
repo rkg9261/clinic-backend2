@@ -730,7 +730,7 @@ export const verifyPayment = async (req, res) => {
 
     if (appointment.razorpay_order_id !== razorpay_order_id) {
       throw new Error(
-        "Order does not match appointment appointment.razorpay_order_id" +
+        "Your Order does not match appointment appointment.razorpay_order_id" +
           appointment.razorpay_order_id +
           ";razorpay_order_id" +
           razorpay_order_id,
@@ -932,7 +932,13 @@ export const verifyPaymentAfterAppointment = async (req, res) => {
     const appointment = appointments[0];
 
     if (appointment.razorpay_order_id !== razorpay_order_id) {
-      throw new Error("Order does not match appointment");
+      //throw new Error("Order does not match appointment");
+      throw new Error(
+        "Your Order does not match appointment appointment.razorpay_order_id" +
+          appointment.razorpay_order_id +
+          ";razorpay_order_id" +
+          razorpay_order_id,
+      );
     }
 
     if (appointment.payment_status === "PAID") {
