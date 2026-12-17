@@ -921,11 +921,11 @@ export const verifyPaymentAfterAppointment = async (req, res) => {
     await connection.beginTransaction();
 
     const [appointments] = await connection.execute(
-      `SELECT * FROM appointments WHERE id = ? FOR UPDATE`,
+      `SELECT * FROM appointment_payments WHERE appointment_id = ? FOR UPDATE`,
       [appointmentId],
     );
-    console.log("appointments:", appointments);
-    console.log("appointments.length:", appointments.length);
+    console.log("appointment_payments:", appointments);
+    console.log("appointment_payments.length:", appointments.length);
     if (!appointments.length) {
       throw new Error("Appointment not found");
     }
@@ -944,7 +944,7 @@ export const verifyPaymentAfterAppointment = async (req, res) => {
     /*Your Order does not match appointment 
 appointment.razorpay_order_idundefined;
 razorpay_order_idorder_UD0dEzGuTi2HKW*/
-    if (appointment.payment_status === "PAID") {
+    if (appointment.payment_status === "CAPTURED") {
       await connection.commit();
       return res.json({ success: true, message: "Payment already verified" });
     }
