@@ -784,36 +784,139 @@ export const verifyPayment = async (req, res) => {
   }
 };
 
+// export const verifyPaymentAfterAppointment = async (req, res) => {
+//   const connection = await db.getConnection();
+
+//   try {
+//     const { appointmentId, razorpay_order_id, razorpay_payment_id } = req.body;
+//     if (!appointmentId || !razorpay_order_id) {
+//       throw new Error("appointmentId and razorpay_order_id are required");
+//     }
+
+//     const generatedSignature = crypto
+//       .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+//       .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+//       .digest("hex");
+
+//     if (
+//       generatedSignature.length !== razorpay_signature.length ||
+//       !crypto.timingSafeEqual(Buffer.from(generatedSignature), Buffer.from(razorpay_signature))
+//     ) {
+//       throw new Error("Invalid payment signature");
+//     }
+
+//     // Also verify payment status with Razorpay
+//     const payment = await razorpay.payments.fetch(razorpay_payment_id);
+
+//     if (payment.order_id !== razorpay_order_id || payment.status !== "captured") {
+//       throw new Error("Payment is not captured");
+//     }
+
+//     await connection.beginTransaction();
+
+//     const [appointments] = await connection.execute(
+//       `SELECT * FROM appointments
+//              WHERE id = ? FOR UPDATE`,
+//       [appointmentId],
+//     );
+
+//     if (!appointments.length) {
+//       throw new Error("Appointment not found");
+//     }
+
+//     const appointment = appointments[0];
+
+//     if (appointment.razorpay_order_id !== razorpay_order_id) {
+//       throw new Error("Order does not match appointment");
+//     }
+
+//     if (appointment.payment_status === "PAID") {
+//       await connection.commit();
+
+//       return res.json({
+//         success: true,
+//         message: "Payment already verified",
+//       });
+//     }
+
+//     await connection.execute(
+//       `UPDATE appointments SET
+//                 razorpay_payment_id = ?,
+//                 payment_status = 'PAID'
+//              WHERE id = ?`,
+//       [razorpay_payment_id, appointmentId],
+//     );
+
+//     await connection.execute(
+//       `UPDATE coupon_redemptions
+//              SET status = 'USED'
+//              WHERE appointment_id = ?
+//              AND status = 'PENDING'`,
+//       [appointmentId],
+//     );
+
+//     if (appointment.coupon_id) {
+//       await connection.execute(
+//         `UPDATE coupons
+//                  SET used_count = used_count + 1
+//                  WHERE id = ?`,
+//         [appointment.coupon_id],
+//       );
+//     }
+
+//     await connection.commit();
+
+//     return res.json({
+//       success: true,
+//       message: "Payment verified successfully",
+//     });
+//   } catch (error) {
+//     await connection.rollback();
+
+//     return res.status(400).json({
+//       success: false,
+//       message: error.message,
+//     });
+//   } finally {
+//     connection.release();
+//   }
+// };
+
 export const verifyPaymentAfterAppointment = async (req, res) => {
   const connection = await db.getConnection();
 
   try {
-    const { appointmentId, razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+    const { appointmentId, razorpay_order_id } = req.body;
 
-    const generatedSignature = crypto
-      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-      .digest("hex");
-
-    if (
-      generatedSignature.length !== razorpay_signature.length ||
-      !crypto.timingSafeEqual(Buffer.from(generatedSignature), Buffer.from(razorpay_signature))
-    ) {
-      throw new Error("Invalid payment signature");
+    if (!appointmentId || !razorpay_order_id) {
+      throw new Error("appointmentId and razorpay_order_id are required");
     }
 
-    // Also verify payment status with Razorpay
-    const payment = await razorpay.payments.fetch(razorpay_payment_id);
+    // Fetch all payment attempts associated with this order_id
+    const paymentsResponse = await razorpay.orders.fetchPayments(razorpay_order_id);
+    const payments = paymentsResponse.items || [];
 
-    if (payment.order_id !== razorpay_order_id || payment.status !== "captured") {
-      throw new Error("Payment is not captured");
+    // Look for a captured payment
+    const capturedPayment = payments.find((p) => p.status === "captured");
+
+    if (!capturedPayment) {
+      // Optional: inspect latest status (e.g., 'failed', 'authorized', 'created')
+      const latestStatus = payments[0]?.status || "unpaid";
+      return res.status(400).json({
+        success: false,
+        status: latestStatus,
+        message: `Payment not captured yet (current status: ${latestStatus})`,
+      });
     }
 
+    // capturedPayment.id gives you the razorpay_payment_id (e.g., "pay_...")
+    const razorpay_payment_id = capturedPayment.id;
+
+    // --- Proceed with your DB transaction ---
     await connection.beginTransaction();
 
     const [appointments] = await connection.execute(
-      `SELECT * FROM appointments
-             WHERE id = ? FOR UPDATE`,
+      `SELECT * FROM appointments WHERE id = ? FOR UPDATE`,
       [appointmentId],
     );
 
@@ -829,47 +932,26 @@ export const verifyPaymentAfterAppointment = async (req, res) => {
 
     if (appointment.payment_status === "PAID") {
       await connection.commit();
-
-      return res.json({
-        success: true,
-        message: "Payment already verified",
-      });
+      return res.json({ success: true, message: "Payment already verified" });
     }
 
     await connection.execute(
       `UPDATE appointments SET
-                razorpay_payment_id = ?,
-                payment_status = 'PAID'
-             WHERE id = ?`,
+        razorpay_payment_id = ?,
+        payment_status = 'CAPTURED'
+       WHERE id = ?`,
       [razorpay_payment_id, appointmentId],
     );
-
-    await connection.execute(
-      `UPDATE coupon_redemptions
-             SET status = 'USED'
-             WHERE appointment_id = ?
-             AND status = 'PENDING'`,
-      [appointmentId],
-    );
-
-    if (appointment.coupon_id) {
-      await connection.execute(
-        `UPDATE coupons
-                 SET used_count = used_count + 1
-                 WHERE id = ?`,
-        [appointment.coupon_id],
-      );
-    }
 
     await connection.commit();
 
     return res.json({
       success: true,
+      paymentId: razorpay_payment_id,
       message: "Payment verified successfully",
     });
   } catch (error) {
     await connection.rollback();
-
     return res.status(400).json({
       success: false,
       message: error.message,
