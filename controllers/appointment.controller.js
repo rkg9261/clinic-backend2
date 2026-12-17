@@ -85,7 +85,8 @@ export const getAppointment = async (req, res) => {
 export const getAppointmentByDate = async (req, res) => {
   try {
     const [rows] = await db.query(
-      `SELECT * FROM appointments a 
+      `SELECT a.id, a.appointment_type, a.name, a.age, a.gender, a.whatsapp_number, a.appointment_date, a.appointment_time, a.appointment_time_to, a.clinic_id, a.created_at, a.updated_at, a.coupon_id, a.coupon_code, a.discount_amount, a.payable_amount, a.appointment_fee,
+      ap.appointment_id, ap.razorpay_order_id, ap.razorpay_payment_id, ap.razorpay_signature, ap.amount, ap.cash, ap.upi, ap.currency, ap.payment_status, ap.payment_method, ap.failure_reason, ap.created_at, ap.updated_at FROM appointments a 
             left join appointment_payments ap on a.id= ap.appointment_id 
             where 
             #ap.payment_status = 'CAPTURED' and 
