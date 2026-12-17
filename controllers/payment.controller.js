@@ -947,14 +947,20 @@ appointment.razorpay_order_idundefined;
 razorpay_order_idorder_UD0dEzGuTi2HKW*/
     if (appointment.payment_status === "CAPTURED") {
       await connection.commit();
-      return res.json({ success: true, message: "Payment already verified" });
+      //return res.json({ success: true, message: "Payment already verified" });
+      return res.json({
+        success: true,
+        status: "CAPTURED",
+        paymentId: appointment.razorpay_payment_id,
+        message: "Payment already verified",
+      });
     }
 
     await connection.execute(
       `UPDATE appointment_payments SET
         razorpay_payment_id = ?,
         payment_status = 'CAPTURED'
-       WHERE id = ?`,
+       WHERE appointment_id = ?`,
       [razorpay_payment_id, appointmentId],
     );
 
